@@ -27,8 +27,6 @@
       --page: light-dark(#fff, #191918);
       --text: light-dark(#111, #e8e6df);
       --muted: light-dark(#686863, #aaa9a2);
-      --border: light-dark(#dadad5, #464640);
-      --hover: light-dark(#f4f4f1, #2b2b28);
     }
 
     :root[data-theme="light"] { color-scheme: light; }
@@ -60,20 +58,34 @@
       position: absolute;
       top: 16px;
       right: 20px;
-      width: 44px;
-      height: 44px;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      background: var(--page);
-      color: var(--text);
+      min-height: 44px;
+      align-items: center;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
       cursor: pointer;
     }
 
-    .theme-toggle:hover { background: var(--hover); }
-    .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-    .theme-toggle svg { display: block; margin: auto; }
-    .theme-toggle[aria-pressed="true"] .moon,
-    .theme-toggle[aria-pressed="false"] .sun { display: none; }
+    .theme-toggle:not([hidden]) { display: inline-flex; }
+    .theme-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+    .switch-track {
+      border-radius: 14px;
+      color: #fff;
+      background: light-dark(#898885, #454543);
+      box-shadow: inset 0 0 0 1px light-dark(#858481, #686864);
+    }
+
+    .theme-toggle:hover .switch-track { background: light-dark(#777673, #555552); }
+    .theme-toggle[aria-checked="true"] .switch-thumb { transform: translateX(26px); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .switch-thumb { transition: transform 150ms ease-out; }
+    }
+
+    @media (forced-colors: active) {
+      .switch-track { outline: 1px solid ButtonText; color: ButtonText; }
+    }
 
     p {
       margin-bottom: 24px;
@@ -132,14 +144,13 @@
   gtag('config', 'G-0TKTTCYGL3');
 </script>
 <body>
-  <button type="button" class="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden>
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path class="moon" d="M20.5 13a8.5 8.5 0 0 1-9.5-9.5 8.5 8.5 0 1 0 9.5 9.5Z"/>
-      <g class="sun">
-        <circle cx="12" cy="12" r="4"/>
-        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
-      </g>
+  <button type="button" class="theme-toggle" role="switch" aria-label="Dark mode" aria-checked="false" hidden>
+    <svg class="switch-track" width="54" height="28" viewBox="0 0 54 28" fill="currentColor" aria-hidden="true">
+      <path d="M16 7a7.4 7.4 0 1 0 5 10.5A6.6 6.6 0 0 1 16 7Z"/>
+      <circle cx="40" cy="14" r="3.3"/>
+      <path d="M40 6v2m0 12v2m-8-8h2m12 0h2M34.4 8.4l1.4 1.4m8.4 8.4 1.4 1.4m0-11.2-1.4 1.4m-8.4 8.4-1.4 1.4"
+        fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <circle class="switch-thumb" cx="14" cy="14" r="10"/>
     </svg>
   </button>
   <div class="wrap">
@@ -202,12 +213,12 @@
 
     function updateToggle() {
       const dark = root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches;
-      toggle.setAttribute('aria-pressed', String(dark));
+      toggle.setAttribute('aria-checked', String(dark));
       toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
     }
 
     toggle.addEventListener('click', () => {
-      const theme = toggle.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+      const theme = toggle.getAttribute('aria-checked') === 'true' ? 'light' : 'dark';
       root.dataset.theme = theme;
       updateToggle();
       try {
