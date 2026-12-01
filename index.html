@@ -7,10 +7,33 @@
   <title>Navya Bijoy</title>
   <meta name="description"
     content="Navya Bijoy — Software Engineer building scalable backend systems and infrastructure.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {
+      // The system preference still works when storage is unavailable.
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
+    :root {
+      color-scheme: light dark;
+      --page: light-dark(#fff, #191918);
+      --text: light-dark(#111, #e8e6df);
+      --muted: light-dark(#686863, #aaa9a2);
+      --border: light-dark(#dadad5, #464640);
+      --hover: light-dark(#f4f4f1, #2b2b28);
+    }
+
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -18,8 +41,8 @@
     }
 
     body {
-      background: #fff;
-      color: #111;
+      background: var(--page);
+      color: var(--text);
       font-family: "Outfit", sans-serif;
       font-optical-sizing: auto;
       font-weight: 400;
@@ -33,12 +56,31 @@
       margin: 0 auto;
     }
 
+    .theme-toggle {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--page);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover { background: var(--hover); }
+    .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .theme-toggle svg { display: block; margin: auto; }
+    .theme-toggle[aria-pressed="true"] .moon,
+    .theme-toggle[aria-pressed="false"] .sun { display: none; }
+
     p {
       margin-bottom: 24px;
     }
 
     a {
-      color: #111;
+      color: inherit;
       text-decoration: underline;
     }
 
@@ -57,7 +99,6 @@
     }
 
     .footer a {
-      color: #111;
       text-decoration: none;
     }
 
@@ -71,9 +112,13 @@
       left: 20px;
       font-size: 11px;
       letter-spacing: 0.05em;
-      color: #aaa;
+      color: var(--muted);
       text-transform: uppercase;
       font-family: "Outfit", sans-serif;
+    }
+
+    @media (max-width: 720px) {
+      .byline { position: static; display: block; max-width: 560px; margin: 40px auto 0; }
     }
   </style>
 </head>
@@ -87,6 +132,16 @@
   gtag('config', 'G-0TKTTCYGL3');
 </script>
 <body>
+  <button type="button" class="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path class="moon" d="M20.5 13a8.5 8.5 0 0 1-9.5-9.5 8.5 8.5 0 1 0 9.5 9.5Z"/>
+      <g class="sun">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+      </g>
+    </svg>
+  </button>
   <div class="wrap">
 
     <p>hi</p>
@@ -140,6 +195,32 @@
   </div>
 
   <span class="byline">navya bijoy</span>
+  <script>
+    const toggle = document.querySelector('.theme-toggle');
+    const root = document.documentElement;
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function updateToggle() {
+      const dark = root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches;
+      toggle.setAttribute('aria-pressed', String(dark));
+      toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+
+    toggle.addEventListener('click', () => {
+      const theme = toggle.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+      root.dataset.theme = theme;
+      updateToggle();
+      try {
+        localStorage.setItem('theme', theme);
+      } catch {
+        // Keep the choice active for this visit.
+      }
+    });
+
+    systemDark.addEventListener('change', updateToggle);
+    updateToggle();
+    toggle.hidden = false;
+  </script>
 </body>
 
 </html>
